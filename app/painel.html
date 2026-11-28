@@ -1046,7 +1046,7 @@ body:has(#ste) #tmw{z-index:95}
 </style>
 </head><body>
 <nav id="nv"></nav><div id="nvhot"></div><button id="nvbtn" title="Abrir o menu" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><main id="m"></main><div id="tabm" role="navigation" aria-label="Menu"></div><div id="md"></div>
-<script>/*PANELV:423*/const PV=423;   /* versão do painel: suba os dois números juntos */
+<script>/*PANELV:424*/const PV=424;   /* versão do painel: suba os dois números juntos */
 
 const $=s=>document.querySelector(s),TYPES={reels:'Reels',stories:'Stories',feed:'Feed',carrossel:'Carrossel'},TI={reels:'🎬',stories:'⭕',feed:'🖼️',carrossel:'🎠'},TT={reels:'18:00',stories:'09:00',feed:'12:00',carrossel:'12:00'};
 const TAGS=['Geral','Gancho','Engajamento','Dica','Bastidores','Promoção','Educativo','Depoimento','Produto','Humor','Data comemorativa','Notícia'],ST={rascunho:'Rascunho',arte:'Fazer arte/vídeo',pronto:'Pronto para postar',agendado:'Agendado',postado:'Postado'},PEND=['arte','pronto','agendado'],NXT={rascunho:'arte',arte:'pronto',pronto:'agendado',agendado:'postado',postado:'arte'},SBD={rascunho:'RASCUNHO',arte:'FAZER ARTE',pronto:'PRONTO',agendado:'AGENDADO',postado:'POSTADO'},DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -5307,7 +5307,8 @@ function avCriar(){const old=$('#avold')&&$('#avold').value;let id=old;if(!id){c
 /* ---------- v290: passo a passo do editor de vídeo (mídia → cortar → transcrever → telas → estilo → exportar) ---------- */
 function veFlx(){const vb=VE.vb,au=VE.au,nW=VE.words.length,s=VE.s,nT=s?s.S.length:0,temT=veTemTelas(s),ov=VE.ovo||{},ok=b=>b?'<span style="color:#5be38a">✔</span>':'',lk=b=>b?'':' style="opacity:.45;pointer-events:none"',step=(n,t,done)=>`<div class=vvst><span class=vvn>${n}</span><b>${t}</b> ${ok(done)}</div>`;
  const F=nW?veFrases(VE.words):[];
- return`<div class=vesec>${step(1,'Áudio ou vídeo',!!au)}<small class=mu>Escolha o arquivo. O painel corta os silêncios sozinho.</small>
+ return`<div class=vesec>${step(1,'Áudio ou vídeo',!!au)}<small class=mu>Escolha o arquivo. Marque abaixo se quer que o painel corte os silêncios.</small>
+  <label class=veck><input type=checkbox id=vv_cut ${(VE.o||{}).cut===0?'':'checked'}> ✂️ cortar os silêncios (desmarque para manter o vídeo inteiro, só com legenda)</label>
   <div class=row><label class=btn style="cursor:pointer">📁 ${au?'Trocar arquivo':'Escolher áudio ou vídeo'}<input type=file accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.mp4,.mov,.webm,.m4v" hidden id=veflxf></label><span class=mu>${vb?'🎞 '+esc(vb.n):VE.file?'🎙 '+esc(VE.file.name):au?'áudio carregado':'nenhum arquivo'}</span></div>
   ${VE.busy?'<small class=mu>processando…</small>':VE.info?`<small class=mu>${esc(VE.info)}</small>`:''}
   ${!vb&&VE.vbm&&VE.vbm.segs&&VE.vbm.segs.length?'<div class=veaviso>⚠ O vídeo original não está mais neste aparelho. Escolha o arquivo de novo para exportar o MP4 com os cortes, zooms e legendas.</div><div class=row><label class=btn style="cursor:pointer">📁 Escolher o vídeo de novo<input type=file accept="video/*,.mp4,.mov,.m4v,.webm" hidden id=vereatt></label></div>':''}</div>
@@ -5414,7 +5415,7 @@ function vePeaks(){const A=VE.au;if(!A){VE.pk=null;return}const c=A.ch[0],n=Math
 function veAudUse(ch,sr,wav){VE.au={ch,sr,dur:ch[0].length/sr};if(VE.url)URL.revokeObjectURL(VE.url);VE.url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));vePeaks()}
 async function veAudLoad(){VE.au=null;VE.pk=null;if(VE.url){URL.revokeObjectURL(VE.url);VE.url=''}const s=VE.s;try{const r=await musGet(veKey(s));if(r&&r.buf){const ab=await narDecode(new Blob([r.buf])),ch=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)ch.push(Float32Array.from(ab.getChannelData(c)));veAudUse(ch,ab.sampleRate,r.buf)}}catch(e){console.warn('áudio do vídeo',e)}}
 function veRead(){const g=id=>document.getElementById(id),o=VE.o,num=(id,d,a,b)=>{const e=g(id);if(!e)return d;const v=+String(e.value).replace(',','.');return isFinite(v)?VEZ(a,b,v):d};
- if(g('ve_cut'))o.cut=g('ve_cut').checked?1:0;if(g('ve_sens'))o.sens=g('ve_sens').value;o.minsil=num('ve_min',o.minsil,.1,2);o.keep=num('ve_keep',o.keep,0,1);o.tail=num('ve_tail',o.tail,0,3)}
+ if(g('ve_cut'))o.cut=g('ve_cut').checked?1:0;else if(g('vv_cut'))o.cut=g('vv_cut').checked?1:0;if(g('ve_sens'))o.sens=g('ve_sens').value;o.minsil=num('ve_min',o.minsil,.1,2);o.keep=num('ve_keep',o.keep,0,1);o.tail=num('ve_tail',o.tail,0,3)}
 async function veAudRun(){const f=VE.file;if(!f||VE.busy)return;veRead();const o=VE.o,s=VE.s;VE.busy=1;veUI();
  try{stat('🎙 lendo o áudio…');const ab=await narDecode(f);VE.orig=ab;const K=narCut(ab,{sens:o.sens,minsil:o.cut?o.minsil:30,keep:o.keep}),wav=narWav(K.ch,K.sr);
   await musPut({k:veKey(s),n:'🎬 Narração do vídeo',buf:wav,ts:Date.now()});veAudUse(K.ch,K.sr,wav);
@@ -5916,10 +5917,22 @@ function veOvDraw(zc,T,W,H,PP,tmp){const o=veOvAt(T);if(!o)return;const l=T-o.t,
  zc.save();zc.setTransform(1,0,0,1,0,0);zc.globalAlpha=ee*xo;zc.translate(W/2,H/2);zc.scale(sc,sc);zc.translate(-W/2,-H/2);veCover(zc,src,sw,sh,W,H,1,.5,.5);zc.restore()}
 function veOvTL(P){return(VE.ov||[]).map(o=>{const nm=o.k=='tela'?'Tela '+((+o.ref||0)+1):((VE.lib||[]).find(l=>l.id==o.ref)||{}).n||'?';return`<div class=veovb style="left:${o.t*P}px;width:${Math.max(8,o.d*P-2)}px" title="${esc(nm)}">${o.k=='tela'?'🧩':'🖼'} ${esc(nm)}</div>`}).join('')}
 /* ---------- carregar o vídeo, cortar silêncios ---------- */
-const vvRead=()=>{const g=id=>document.getElementById(id),n=(id,d)=>{const e=g(id);if(!e)return d;const v=+String(e.value).replace(',','.');return isFinite(v)?v:d};const o=VE.o||{};return{cut:g('vv_cut')?g('vv_cut').checked:o.cut!==0,sens:g('vv_sens')?g('vv_sens').value:(o.sens||'normal'),minsil:n('vv_min',o.minsil||.3),keep:n('vv_keep',o.keep==null?.1:o.keep)}};
+const vvRead=()=>{const g=id=>document.getElementById(id),n=(id,d)=>{const e=g(id);if(!e)return d;const v=+String(e.value).replace(',','.');return isFinite(v)?v:d};const o=VE.o||{},ck=g('vv_cut')||g('ve_cut');return{cut:ck?ck.checked:o.cut!==0,sens:g('vv_sens')?g('vv_sens').value:(o.sens||'normal'),minsil:n('vv_min',o.minsil||.3),keep:n('vv_keep',o.keep==null?.1:o.keep)}};
+/* v424: sem cortar nada (caixinha "cortar os silêncios" desligada): áudio e vídeo inteiros */
+function narFull(ab){const sr=ab.sampleRate,nc=Math.min(2,ab.numberOfChannels),n=ab.length,C=[];for(let c=0;c<nc;c++)C.push(Float32Array.from(ab.getChannelData(c)));return{ch:C,sr,dur:n/sr,orig:n/sr,cuts:0,cand:[],R:[[0,n]]}}
+function vvCorta(ab,o){return o.cut?narCut(ab,{sens:o.sens,minsil:o.minsil,keep:o.keep}):narFull(ab)}
+/* refaz os cortes do vídeo já carregado quando a caixinha muda (sem escolher o arquivo de novo) */
+async function veVidRecut(){const s=VE.s,ab=VE.orig;if(!VE.vb)return;if(!ab){stat('⚠ para mudar os cortes, escolha o vídeo de novo');return}if(VE.busy)return;VE.busy=1;
+ try{const o=vvRead(),K=vvCorta(ab,o),segs=K.R&&K.R.length?K.R.map(r=>({s0:r[0]/K.sr,s1:r[1]/K.sr})):[{s0:0,s1:ab.length/ab.sampleRate}],wav=narWav(K.ch,K.sr);
+  await musPut({k:veKey(s),n:'🎬 Narração do vídeo',buf:wav,ts:Date.now()});veAudUse(K.ch,K.sr,wav);VE.vb.segs=segs;veSegsLay(segs);
+  VE.sc=[{i:0,d:Math.max(.5,K.dur),tr:'corte'}];const tinha=(VE.words||[]).length;VE.zm=[];VE.words=[];veLay();VE.T=0;
+  VE.info='Vídeo de '+narFmt(K.orig)+(o.cut?' → '+narFmt(K.dur)+' (cortei '+narFmt(Math.max(0,K.orig-K.dur))+' em '+K.cuts+' pausa'+(K.cuts==1?'':'s')+')':' (sem cortes)');veSave();
+  stat(o.cut?'● silêncios cortados de novo: '+narFmt(K.dur):'● vídeo inteiro, sem cortes: '+narFmt(K.dur)+(tinha?' · transcreva de novo para a legenda acompanhar':''))}
+ catch(e){console.warn(e);stat('⚠ não consegui refazer os cortes: '+(e.message||e))}
+ VE.busy=0;veUI();veFit();veTL();veRender()}
 async function veVidLoad(file){if(VE.busy||!file)return;const s=VE.s;VE.busy=1;veUI();
  try{stat('🎞 abrindo o vídeo…');const el=await veMkVideo(file);if(!el.videoWidth)throw new Error('este arquivo não tem imagem');
-  stat('🎙 lendo o áudio do vídeo…');const ab=await narDecode(file);VE.orig=ab;const o=vvRead(),K=narCut(ab,{sens:o.sens,minsil:o.cut?o.minsil:30,keep:o.keep});
+  stat('🎙 lendo o áudio do vídeo…');const ab=await narDecode(file);VE.orig=ab;const o=vvRead(),K=vvCorta(ab,o);
   const segs=K.R&&K.R.length?K.R.map(r=>({s0:r[0]/K.sr,s1:r[1]/K.sr})):[{s0:0,s1:ab.length/ab.sampleRate}],wav=narWav(K.ch,K.sr);
   await musPut({k:veKey(s),n:'🎬 Narração do vídeo',buf:wav,ts:Date.now()});veAudUse(K.ch,K.sr,wav);
   stat('💾 guardando o vídeo no aparelho…');const gv=await musPut({k:veKey(s)+':vid',n:file.name,type:file.type||'video/mp4',buf:await file.arrayBuffer(),ts:Date.now()});if(!gv)miauCard('Não consegui guardar o vídeo neste aparelho','Provavelmente falta espaço no navegador. Dá para editar e exportar agora, mas se você fechar o editor vai precisar escolher o arquivo de novo.',[['ok','Entendi',1]]);
@@ -6014,7 +6027,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.closest|
  if(t.id=='vvlib'){const F=[...t.files];t.value='';if(F.length)await veLibAdd(F);return}
  if(t.id=='vv_fx'&&VE.vb){VE.vb.fx=+t.value;veSave();veRender();return}
  if(/^vo_/.test(t.id)){vvReadOv();veSave();return}
- if(/^vv_(cut|sens|min|keep)$/.test(t.id)){const o=VE.o||(VE.o={}),r=vvRead();o.cut=r.cut?1:0;o.sens=r.sens;o.minsil=r.minsil;o.keep=r.keep}},true);
+ if(/^vv_(cut|sens|min|keep)$/.test(t.id)||(t.id=='ve_cut'&&VE.vb)){const o=VE.o||(VE.o={}),r=vvRead();o.cut=r.cut?1:0;o.sens=r.sens;o.minsil=r.minsil;o.keep=r.keep;['vv_cut','ve_cut'].forEach(id=>{const e=document.getElementById(id);if(e&&e!==t&&/cut$/.test(t.id))e.checked=!!o.cut});if(VE.vb&&VE.orig)veVidRecut()}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id=='vv_fx'&&VE.vb){VE.vb.fx=+t.value;veRender()}},true);
 document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.closest('#ve [data-vv]');if(!a)return;const k=a.dataset.vv;e.stopPropagation();
  if(k=='hookai'){const t=vvGanchoPrompt();if(!t)return stat('⚠ faça a transcrição primeiro');try{await navigator.clipboard.writeText(t);bigToast('Pedido copiado: cole na IA')}catch(x){copyBox('Pedido para a IA',t)}return}
