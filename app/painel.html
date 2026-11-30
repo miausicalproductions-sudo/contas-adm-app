@@ -1050,7 +1050,7 @@ body:has(#ste) #tmw{z-index:95}
 </style>
 </head><body>
 <nav id="nv"></nav><div id="nvhot"></div><button id="nvbtn" title="Abrir o menu" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><main id="m"></main><div id="tabm" role="navigation" aria-label="Menu"></div><div id="md"></div>
-<script>/*PANELV:425*/const PV=425;   /* versão do painel: suba os dois números juntos */
+<script>/*PANELV:426*/const PV=426;   /* versão do painel: suba os dois números juntos */
 
 const $=s=>document.querySelector(s),TYPES={reels:'Reels',stories:'Stories',feed:'Feed',carrossel:'Carrossel'},TI={reels:'🎬',stories:'⭕',feed:'🖼️',carrossel:'🎠'},TT={reels:'18:00',stories:'09:00',feed:'12:00',carrossel:'12:00'};
 const TAGS=['Geral','Gancho','Engajamento','Dica','Bastidores','Promoção','Educativo','Depoimento','Produto','Humor','Data comemorativa','Notícia'],ST={rascunho:'Rascunho',arte:'Fazer arte/vídeo',pronto:'Pronto para postar',agendado:'Agendado',postado:'Postado'},PEND=['arte','pronto','agendado'],NXT={rascunho:'arte',arte:'pronto',pronto:'agendado',agendado:'postado',postado:'arte'},SBD={rascunho:'RASCUNHO',arte:'FAZER ARTE',pronto:'PRONTO',agendado:'AGENDADO',postado:'POSTADO'},DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -7489,7 +7489,12 @@ ETAPA 2 (depois do meu "ok"): entregue TODAS as telas de uma vez, seguindo a dir
 `;
  const full=o+t;CRET={q:Q.id,i,mode,k:0,main:full};setTimeout(crEtPanel,350);return full}
 function crEtMsg(E){return 'ok. Agora entregue TODAS as telas do roteiro de uma vez, seguindo a direção de arte combinada (paleta, fontes, motivo e estilo). '+(CR_ET_MODO[E.mode]||'')+' Use exatamente os arquivos, nomes e regras do pedido original e depois pare.'}
-async function crEtCopy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand('copy');ta.remove()}catch(x){}}if(ok)bigToast('✓ Copiado! Cole na IA, no mesmo chat');else copyBox('Pedido',t);return ok}
+/* v426: cópia robusta: primeiro o jeito antigo (execCommand, que funciona no mesmo clique), depois a área de transferência moderna com limite de tempo */
+async function crCopiaTxt(t){let ok=false;try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand('copy');ta.remove()}catch(x){}
+ if(navigator.clipboard&&navigator.clipboard.writeText){try{await Promise.race([navigator.clipboard.writeText(t),new Promise((r,j)=>setTimeout(()=>j(new Error('tempo')),2500))]);ok=true}catch(e){}}return ok}
+/* marca se a etapa 1 foi mesmo copiada (o painel só diz "copiada" quando deu certo) */
+function crEtMarca(t,ok){if(CRET&&CRET.main===t){CRET.ok1=!!ok;setTimeout(crEtPanel,360)}}
+async function crEtCopy(t){const ok=await crCopiaTxt(t);if(CRET&&t===CRET.main)CRET.ok1=ok;if(ok)bigToast('✓ Copiado! Cole na IA, no mesmo chat');else copyBox('Pedido',t);return ok}
 function crEtClick(e){const bt=e.target.closest&&e.target.closest('[data-et]');if(!bt||!CRET)return;const E=CRET,a=bt.dataset.et;
  if(a=='x'){CRET=null;return crEtPanel()}
  if(a=='next'&&E.k<1){E.k=1;crEtCopy(crEtMsg(E))}
@@ -7501,9 +7506,9 @@ function crEtPanel(){const E=CRET;let b=document.getElementById('cret');if(!E){i
  if(!b){b=document.createElement('div');b.id='cret';b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:99985;width:min(330px,94vw);background:#1f2937;color:#fff;border-radius:14px;padding:12px;display:grid;gap:8px;font:13px/1.4 system-ui;box-shadow:0 8px 30px #0008';document.body.appendChild(b);b.onclick=crEtClick}
  const bs='border:0;border-radius:8px;padding:8px 10px;font:inherit;font-weight:700;cursor:pointer;',dots=[0,1].map(x=>'<span style="flex:1;height:6px;border-radius:3px;background:'+(x<=k?'#34d399':'#475569')+'"></span>').join('');
  b.innerHTML='<div style="display:flex;gap:8px;align-items:center"><b style="flex:1">🧭 Pedido em 2 etapas</b><button data-et=x style="'+bs+'background:#374151;color:#fff;padding:4px 9px" title="Fechar">✕</button></div><div style="display:flex;gap:4px">'+dots+'</div>'
-  +'<div>'+(k==0?'<b>Etapa 1 · direção de arte</b> copiada. Cole na IA, confira o guia que ela devolver e ajuste se quiser.':'<b>Etapa 2 · todas as telas</b> copiada. Cole no mesmo chat. Quando a IA entregar, copie o ' + (E.mode=='html'?'HTML e cole no editor (<b>📥 Colar o HTML</b>): o painel separa as telas.':'resultado e traga para o painel.'))+'</div>'
-  +(k==0?'<button data-et=next style="'+bs+'background:#34d399;color:#062">Pedir todas as telas ›</button>':'')
-  +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button data-et=again style="'+bs+'background:#374151;color:#fff">↻ Copiar de novo</button>'+(k>0?'<button data-et=prev style="'+bs+'background:#374151;color:#fff">‹ Voltar à etapa 1</button>':'')+'</div>'}
+  +'<div>'+(k==0?(E.ok1===false?'⚠ <b>Não consegui copiar a etapa 1 sozinho.</b> Clique em <b>📋 Copiar a etapa 1</b> abaixo e cole na IA.':'<b>Etapa 1 · direção de arte</b> copiada. Cole na IA, confira o guia que ela devolver e ajuste se quiser.'):'<b>Etapa 2 · todas as telas</b> copiada. Cole no mesmo chat. Quando a IA entregar, copie o ' + (E.mode=='html'?'HTML e cole no editor (<b>📥 Colar o HTML</b>): o painel separa as telas.':'resultado e traga para o painel.'))+'</div>'
+  +(k==0?'<button data-et=again style="'+bs+'background:'+(E.ok1===false?'#34d399;color:#062':'#374151;color:#fff')+'">📋 Copiar a etapa 1</button><button data-et=next style="'+bs+'background:'+(E.ok1===false?'#374151;color:#fff':'#34d399;color:#062')+'">Pedir todas as telas (etapa 2) ›</button>':'')
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+(k>0?'<button data-et=again style="'+bs+'background:#374151;color:#fff">↻ Copiar de novo</button>':'')+(k>0?'<button data-et=prev style="'+bs+'background:#374151;color:#fff">‹ Voltar à etapa 1</button>':'')+'</div>'}
 {const a=crDayPromptDraw,b=crDayPromptFull,c=crImgPrompt,d=crHtmlPrompt;
  crDayPromptDraw=function(Q,i){return crEtWrap(Q,i,'json',a.apply(this,arguments))};
  crDayPromptFull=function(Q,i){return crEtWrap(Q,i,'json',b.apply(this,arguments))};
@@ -10046,7 +10051,7 @@ ${TX?`- As imagens NÃO levam nenhum texto: os textos, a enquete e os botões s�
 - Sem molduras de celular, sem marca d'água, sem logos inventados. Se eu anexar fotos ou o logo, use-os.
 
 ${it.join('\n\n')}\n\n${crRefTxt(Q,1).trim()?crRefTxt(Q,1).trim()+'\n\n':''}Lembrete: ${n} imagens separadas (uma por tela, cada uma no seu próprio arquivo), nunca todas juntas numa imagem só.${TX?' E nenhuma letra em nenhuma imagem.':''}${obs?'\n\n'+CR_FALA+'\nDepois das imagens, escreva a lista "FALAS PARA O VÍDEO" com a fala de cada Story, para eu gravar a voz.':''}`}
-async function crCopyImg(Q,i,TX){setTimeout(()=>{try{showAtx(crAtx(Q.dias[i],Q))}catch(e){}},400);let t='';try{t=crImgPrompt(Q,i,TX)}catch(e){stat('⚠ não consegui montar o pedido de imagens: '+(e&&e.message||e));return}let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(x){}}
+async function crCopyImg(Q,i,TX){setTimeout(()=>{try{showAtx(crAtx(Q.dias[i],Q))}catch(e){}},400);let t='';try{t=crImgPrompt(Q,i,TX)}catch(e){stat('⚠ não consegui montar o pedido de imagens: '+(e&&e.message||e));return}let ok=await crCopiaTxt(t);crEtMarca(t,ok);
  if(!ok)modal('Pedido de imagens','<p class=mu>O navegador não deixou copiar sozinho. Copie o texto abaixo:</p><textarea readonly style="width:100%;height:50vh;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace">'+esc(t)+'</textarea>');return ok}
 /* v173: imagens prontas (ChatGPT etc.) arrastadas no editor do dia: cada uma vai, na ordem, para a próxima tela do dia */
 async function crDayImgs(fs){const s=STU;if(s&&s._dia){const rest=await diaAuto(fs,false);return rest.length?diaImgs(rest):[]}if(!s||!s._dslots)return fs;const left=[];let n=0;
@@ -10055,7 +10060,7 @@ async function crDayImgs(fs){const s=STU;if(s&&s._dia){const rest=await diaAuto(
   s.S[ti]={t:'',b:[],ov:{},extra:zt?crTxtLayers(zt):[],lay:'pronta',bgi:s.imgs.length-1,img:im,_pid:pid,_json:1};s.lays=s.lays||[];s.lays[ti]='pronta';if(s._src)delete s._src[ti];n++;if(EDX)EDX.i=ti}
  if(n){if(EDX)edShow();const r=s._dslots.length-s._dfill;stat(r?'🖼 '+s._dfill+' de '+s._dslots.length+' imagens no lugar · faltam '+r+' (arraste ou Ctrl+V a próxima)':'🖼 todas as '+s._dslots.length+' imagens no lugar: confira e clique em Pronto. Cada uma vai para o seu post')}
  return left}
-async function crCopyDay(Q,i,full,cj){setTimeout(()=>{try{showAtx(crAtx(Q.dias[i],Q))}catch(e){}},400);let t='';try{const tp=Q.dias[i]._tp;t=cj!=null?crCarPrompt(Q,i,cj):(tp=='carrossel'||tp=='reels')?crDayPrompt(Q,i):full?crDayPromptFull(Q,i):crDayPromptDraw(Q,i)}catch(e){stat('⚠ não consegui montar o prompt do dia: '+(e&&e.message||e));return}let okc=false;try{await navigator.clipboard.writeText(t);okc=true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.focus();ta.select();okc=document.execCommand('copy');ta.remove()}catch(x){}}if(okc){let sem='';try{if(!visOf(Q.co))sem='\n⚠ Esta empresa ainda não tem estilo visual: Arquivo > IA e JSON > 🎨 Estilo visual'}catch(e){}bigToast('✓ Copiado! Cole no ChatGPT ou Gemini'+sem);stat('● pedido do dia copiado (imagens de fundo + JSON com os textos): cole na IA')}else{copyBox('Pedido do dia',t)}}
+async function crCopyDay(Q,i,full,cj){setTimeout(()=>{try{showAtx(crAtx(Q.dias[i],Q))}catch(e){}},400);let t='';try{const tp=Q.dias[i]._tp;t=cj!=null?crCarPrompt(Q,i,cj):(tp=='carrossel'||tp=='reels')?crDayPrompt(Q,i):full?crDayPromptFull(Q,i):crDayPromptDraw(Q,i)}catch(e){stat('⚠ não consegui montar o prompt do dia: '+(e&&e.message||e));return}let okc=await crCopiaTxt(t);crEtMarca(t,okc);if(okc){let sem='';try{if(!visOf(Q.co))sem='\n⚠ Esta empresa ainda não tem estilo visual: Arquivo > IA e JSON > 🎨 Estilo visual'}catch(e){}bigToast('✓ Copiado! Cole no ChatGPT ou Gemini'+sem);stat('● pedido do dia copiado (imagens de fundo + JSON com os textos): cole na IA')}else{copyBox('Pedido do dia',t)}}
 const STORY_SAFE={top:250,bot:1590,ovTop:220,ovBot:1620,H:1920};
 let STJ_SZ={};
 let STJ_BC=null;
