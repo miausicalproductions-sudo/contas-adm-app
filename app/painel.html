@@ -1050,7 +1050,7 @@ body:has(#ste) #tmw{z-index:95}
 </style>
 </head><body>
 <nav id="nv"></nav><div id="nvhot"></div><button id="nvbtn" title="Abrir o menu" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><main id="m"></main><div id="tabm" role="navigation" aria-label="Menu"></div><div id="md"></div>
-<script>/*PANELV:429*/const PV=429;   /* versão do painel: suba os dois números juntos */
+<script>/*PANELV:430*/const PV=430;   /* versão do painel: suba os dois números juntos */
 
 const $=s=>document.querySelector(s),TYPES={reels:'Reels',stories:'Stories',feed:'Feed',carrossel:'Carrossel'},TI={reels:'🎬',stories:'⭕',feed:'🖼️',carrossel:'🎠'},TT={reels:'18:00',stories:'09:00',feed:'12:00',carrossel:'12:00'};
 const TAGS=['Geral','Gancho','Engajamento','Dica','Bastidores','Promoção','Educativo','Depoimento','Produto','Humor','Data comemorativa','Notícia'],ST={rascunho:'Rascunho',arte:'Fazer arte/vídeo',pronto:'Pronto para postar',agendado:'Agendado',postado:'Postado'},PEND=['arte','pronto','agendado'],NXT={rascunho:'arte',arte:'pronto',pronto:'agendado',agendado:'postado',postado:'arte'},SBD={rascunho:'RASCUNHO',arte:'FAZER ARTE',pronto:'PRONTO',agendado:'AGENDADO',postado:'POSTADO'},DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -2952,7 +2952,7 @@ async function iaFila(){if(IAFQ||!iaCfg().url||!/\/\/(127\.0\.0\.1|localhost)[:/
   if(o.entrada=='pedido'&&!o.usos){IAFX.add('p'+o.id);try{const p=await pedidoPost(o);n++;tg('📱 Rascunho pronto em '+c.name+' ('+dm(p.date)+'): '+p.txt+'\n'+String(p.cap).split('\n').filter(l=>/^TELA/.test(l)).join('\n')+'\n\nAbra o painel para escolher o cliente, ajustar e aprovar.')}catch(e){IAFX.delete('p'+o.id);stat('⚠ pedido do celular: '+(e.message||e))}}}
   let X=[];try{X=((await api({action:'extList'}))||{}).L||[]}catch(e){}
   for(const x of X.filter(x=>!IAFX.has('e'+x.id)).slice(0,2)){IAFX.add('e'+x.id);try{stat('📱 lendo um Story postado pelo celular ('+co(x.co).name+', '+dm(x.date)+' '+x.time+')…');const f=await api({action:'extGet',id:x.id}),j=await ia('/descrever',{midia:'data:'+(f.mime||'image/jpeg')+';base64,'+f.b64,tipo:x.mtipo||f.mtipo||'foto',nome:f.name||'',empresa:{id:x.co,nome:co(x.co).name}},900000);
-   await api({action:'extSave',id:x.id,desc:(j.resumo||'')+(j.texto_tela?' · Texto na tela: '+j.texto_tela:''),fala:j.fala||''});const R=RS[x.co]&&RS[x.co].data;if(R)(R.posts||[]).forEach(m=>{if(String(m.id)==String(x.id)){m.desc=j.resumo;m.fala=j.fala}});n++;stat('● Story do celular lido ('+(j.via=='local'?'IA local':'Claude')+')')}catch(e){stat('⚠ Story do celular: '+(e.message||e))}}}
+   await api({action:'extSave',id:x.id,desc:(j.resumo||'')+(j.texto_tela?' · Texto na tela: '+j.texto_tela:''),fala:j.fala||'',ing:j.em_ingles?1:0});const R=RS[x.co]&&RS[x.co].data;if(R)(R.posts||[]).forEach(m=>{if(String(m.id)==String(x.id)){m.desc=j.resumo;m.fala=j.fala}});n++;stat('● Story do celular lido ('+(j.via=='local'?'IA local':'Claude')+')')}catch(e){stat('⚠ Story do celular: '+(e.message||e))}}}
  finally{IAFQ=0}if(n)render()}
 setTimeout(()=>{iaFila();setInterval(iaFila,120000)},8000);
 /* formato que a Meta mostrou que funciona (Stories: retenção = alcance da última tela ÷ da 1ª; respostas) */
