@@ -1050,7 +1050,7 @@ body:has(#ste) #tmw{z-index:95}
 </style>
 </head><body>
 <nav id="nv"></nav><div id="nvhot"></div><button id="nvbtn" title="Abrir o menu" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><main id="m"></main><div id="tabm" role="navigation" aria-label="Menu"></div><div id="md"></div>
-<script>/*PANELV:435*/const PV=435;   /* versão do painel: suba os dois números juntos */
+<script>/*PANELV:436*/const PV=436;   /* versão do painel: suba os dois números juntos */
 
 const $=s=>document.querySelector(s),TYPES={reels:'Reels',stories:'Stories',feed:'Feed',carrossel:'Carrossel'},TI={reels:'🎬',stories:'⭕',feed:'🖼️',carrossel:'🎠'},TT={reels:'18:00',stories:'09:00',feed:'12:00',carrossel:'12:00'};
 const TAGS=['Geral','Gancho','Engajamento','Dica','Bastidores','Promoção','Educativo','Depoimento','Produto','Humor','Data comemorativa','Notícia'],ST={rascunho:'Rascunho',arte:'Fazer arte/vídeo',pronto:'Pronto para postar',agendado:'Agendado',postado:'Postado'},PEND=['arte','pronto','agendado'],NXT={rascunho:'arte',arte:'pronto',pronto:'agendado',agendado:'postado',postado:'arte'},SBD={rascunho:'RASCUNHO',arte:'FAZER ARTE',pronto:'PRONTO',agendado:'AGENDADO',postado:'POSTADO'},DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -2282,7 +2282,7 @@ function gridPanel(ds){if(!sel)return'';if(!GO)return`<div class=grid2><div clas
 /* v111: baixar todos os arquivos dos posts de um dia (no celular abre o "Salvar / compartilhar" para ir à galeria) */
 const DLX={files:null,ext:{'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/quicktime':'mov'}};
 function dlBar(h){let b=document.getElementById('dlbar');if(!h){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='dlbar';document.body.appendChild(b)}b.innerHTML=h}
-function dlSave(fs){if(IGN()&&/android/i.test(navigator.userAgent)){dlGal(fs,'').catch(()=>{});return}fs.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*400))}
+function dlSave(fs){if(IGN()&&/android/i.test(navigator.userAgent)){dlGal(fs,'').catch(e=>stat('⚠ não consegui salvar na galeria: '+(e&&e.message||e)));return}fs.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*400))}
 async function mdayDl(k){
  if(k=='hoje')k=iso(new Date());
  const L=pf(k),it=[];
@@ -9746,8 +9746,15 @@ async function zipMake(files,folder){
  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
 function dlName(){const s=STU,sl=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,''),emp=sl(s&&s.c&&s.c.name)||'empresa',dia=(s&&s.p&&s.p.date)||iso(new Date());let n=1;try{const m=JSON.parse(localStorage.dlseq||'{}'),k=emp+'_'+dia;n=(m[k]||0)+1;m[k]=n;localStorage.dlseq=JSON.stringify(m)}catch(e){}return emp+'_'+dia+'_'+String(n).padStart(2,'0')}
-async function dlGal(fs,nm){const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});let n=0,err='';for(const f of fs){try{await igc('gallery',{name:(nm?nm+'_':'')+f.name.replace(/\s+/g,'-'),data:await b64(f),mime:f.type||'image/jpeg',album:'Studios Miau'});n++}catch(x){err=String(x&&x.message||x)}}
- if(n)stat('● '+n+' tela'+(n>1?'s':'')+' salva'+(n>1?'s':'')+' na galeria (pasta Studios Miau)');if(err&&!n)alert('Não consegui salvar na galeria: '+err+'\nSe o app é antigo, instale a versão nova do Studios Miau (Android).');return n}
+/* v436: salva na galeria do celular UM POR VEZ, tenta de novo quem falhou e mostra quantos salvaram e quais falharam (antes falhas eram engolidas quando ao menos 1 salvava) */
+async function dlGal(fs,nm){const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('não consegui ler o arquivo'));r.readAsDataURL(f)});
+ let n=0;const ruins=[];const um=async f=>{await igc('gallery',{name:(nm?nm+'_':'')+f.name.replace(/\s+/g,'-'),data:await b64(f),mime:f.type||'image/jpeg',album:'Studios Miau'})};
+ for(let i=0;i<fs.length;i++){const f=fs[i];try{dlBar('<span>Salvando na galeria '+(i+1)+' de '+fs.length+'…</span>')}catch(e){}
+  try{await um(f);n++}catch(x){await sleep(600);try{await um(f);n++}catch(y){ruins.push({f,e:String(y&&y.message||y)})}}await sleep(150)}
+ if(!ruins.length){try{dlBar(0)}catch(e){}if(n)stat('● '+n+' arquivo'+(n>1?'s':'')+' salvo'+(n>1?'s':'')+' na galeria (pasta Studios Miau)');return n}
+ const grande=ruins.some(r=>r.f.size>25e6),mot=ruins[0].e.slice(0,120);DLX.files=ruins.map(r=>r.f);
+ try{dlBar('<span>'+(n?'✓ '+n+' salvo'+(n>1?'s':'')+' · ':'')+'⚠ '+ruins.length+' não salv'+(ruins.length>1?'aram':'ou')+' na galeria'+(grande?' (vídeo grande demais para o app)':'')+': '+esc(mot)+'</span><button data-act=dlshare>📲 Compartilhar os que faltaram</button><button data-act=dlx>✕</button>')}catch(e){}
+ if(!n&&/not implemented|unimplemented|IgStory/i.test(mot))stat('⚠ instale a versão nova do app Studios Miau (Android) para salvar na galeria');return n}
 async function dlZip(fs){
  const nm=dlName();if(IGN()&&/android/i.test(navigator.userAgent)){try{if(await dlGal(fs,nm))return}catch(x){}}
  try{const files=fs.map(f=>new File([f],nm+'_'+f.name.replace(/^tela /,'tela-'),{type:f.type})),b=await zipMake(files,nm),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);stat('● baixado: '+nm+'.zip ('+fs.length+' tela'+(fs.length>1?'s':'')+')')}
