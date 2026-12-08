@@ -1050,7 +1050,7 @@ body:has(#ste) #tmw{z-index:95}
 </style>
 </head><body>
 <nav id="nv"></nav><div id="nvhot"></div><button id="nvbtn" title="Abrir o menu" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><main id="m"></main><div id="tabm" role="navigation" aria-label="Menu"></div><div id="md"></div>
-<script>/*PANELV:437*/const PV=437;   /* versão do painel: suba os dois números juntos */
+<script>/*PANELV:438*/const PV=438;   /* versão do painel: suba os dois números juntos */
 
 const $=s=>document.querySelector(s),TYPES={reels:'Reels',stories:'Stories',feed:'Feed',carrossel:'Carrossel'},TI={reels:'🎬',stories:'⭕',feed:'🖼️',carrossel:'🎠'},TT={reels:'18:00',stories:'09:00',feed:'12:00',carrossel:'12:00'};
 const TAGS=['Geral','Gancho','Engajamento','Dica','Bastidores','Promoção','Educativo','Depoimento','Produto','Humor','Data comemorativa','Notícia'],ST={rascunho:'Rascunho',arte:'Fazer arte/vídeo',pronto:'Pronto para postar',agendado:'Agendado',postado:'Postado'},PEND=['arte','pronto','agendado'],NXT={rascunho:'arte',arte:'pronto',pronto:'agendado',agendado:'postado',postado:'arte'},SBD={rascunho:'RASCUNHO',arte:'FAZER ARTE',pronto:'PRONTO',agendado:'AGENDADO',postado:'POSTADO'},DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -7548,28 +7548,145 @@ function hteParse(h){const m=String(h||'').match(/name=["']?hte-fmt["']?\s+conte
  let secs=[...d.body.querySelectorAll('[data-tela],section.tela,.tela')];secs=secs.filter(x=>!secs.some(y=>y!==x&&y.contains(x)));
  const fmOf=x=>{const v=String(x.getAttribute('data-formato')||'').toLowerCase();return /carrossel|feed|4:5/.test(v)?'fd':/quadrad|sq/.test(v)?'sq':/stor|reel/.test(v)?'st':''},T=secs.length?secs.map(x=>({head,body:x.outerHTML,bcls,bst,fm:fmOf(x)})):(d.body.innerHTML.trim()?[{head,body:d.body.innerHTML,bcls,bst}]:[]);return{T,fmt:m&&HTEF[m[1]]?m[1]:''}}
 function hteCss(){if(document.getElementById('htecss'))return;const s=document.createElement('style');s.id='htecss';s.textContent=`
-#hte{position:fixed;inset:0;z-index:95;background:#1d1b2cf5;display:flex;flex-direction:column;color:#222;font:13px/1.35 "Plus Jakarta Sans",system-ui,sans-serif}
-#hte .hth{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e0ee}
-#hte .hth b{font-size:14px}#hte .hth input[type=text]{width:150px;padding:5px 8px;border:1px solid #d6d2e6;border-radius:8px;font:inherit}
-#hte .hth select{padding:5px;border:1px solid #d6d2e6;border-radius:8px;font:inherit;max-width:170px}
+/* v438: editor de telas redesenhado — barra fina, ferramentas à esquerda, inspetor à direita */
+#hte{--hb:var(--brand,#5B4BDB);--hi:var(--ink,#1E1B2E);--hl:var(--ln,#E7E5EF);--hm:var(--mut,#7D7A90);--hs:var(--soft,#F1EFFC);position:fixed;inset:0;z-index:95;background:var(--bg,#F6F5FA);display:flex;flex-direction:column;color:var(--hi);font:14px/1.4 "Plus Jakarta Sans",system-ui,sans-serif}
+#hte button,#hte select,#hte input,#hte textarea{font-family:inherit}
+#hte .htbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--hl);min-height:58px;box-sizing:border-box;flex:none;position:relative;z-index:25}
+#hte .htt{display:flex;align-items:baseline;gap:6px;white-space:nowrap;min-width:0}
+#hte .htt b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+#hte .htt span{color:var(--hm);font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+#hte .hsep{width:1px;height:28px;background:var(--hl);flex:none}
+#hte .hsp{flex:1}
+#hte .hbrk{display:none}
+#hte .hbt{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--hl);background:#fff;color:var(--hi);cursor:pointer;white-space:nowrap;font-weight:650;font-size:14px;line-height:1;box-sizing:border-box;transition:background .15s,border-color .15s,box-shadow .15s;user-select:none}
+#hte .hbt:hover{background:var(--hs);border-color:color-mix(in srgb,var(--hb) 28%,#fff)}
+#hte .hbt:focus-visible,#hte .hsel:focus-visible,#htetabs button:focus-visible{outline:2px solid var(--hb);outline-offset:2px}
+#hte .hbt.ico{width:38px;padding:0;font-size:18px}
+#hte .hbt.pri{background:var(--hb);border-color:var(--hb);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--hb) 35%,transparent)}
+#hte .hbt.pri:hover{filter:brightness(1.08);background:var(--hb)}
+#hte .hbt.gho{border-color:transparent;background:none}
+#hte .hbt.gho:hover{background:var(--hs)}
+#hte .hbt i{font-style:normal;font-size:16px}
+#hte .hbt .car{font-size:11px;opacity:.6}
+#hte .hsel{height:38px;padding:0 32px 0 12px;border:1px solid var(--hl);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237D7A90' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;font-weight:600;font-size:14px;color:var(--hi);cursor:pointer;max-width:100%;box-sizing:border-box}
+#htetabs{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px;background:var(--bg,#F6F5FA);border:1px solid var(--hl);border-radius:12px}
+#htetabs::-webkit-scrollbar{display:none}
+#htetabs:empty{display:none}
+#htetabs .httab{height:32px;padding:0 13px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:650;font-size:14px;color:var(--hm);white-space:nowrap;flex:none}
+#htetabs .httab:hover{color:var(--hi)}
+#htetabs .httab.on{background:#fff;color:var(--hi);box-shadow:0 1px 3px #1e1b2e24}
+#htetabs .httab.hadd{color:var(--hb);font-size:19px;padding:0 10px}
+#hte .htdd{position:relative}
+#hte .htdd>summary{list-style:none}#hte .htdd>summary::-webkit-details-marker{display:none}
+#hte .htdd[open]>summary{background:var(--hs);border-color:color-mix(in srgb,var(--hb) 35%,#fff)}
+#hte .htmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:280px;background:#fff;border:1px solid var(--hl);border-radius:14px;box-shadow:0 18px 44px #1e1b2e2e;padding:8px;display:grid;gap:4px;box-sizing:border-box}
+#hte .hmi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:650;font-size:14px;color:var(--hi)}
+#hte .hmi:hover{background:var(--hs)}
+#hte .hmi>i{font-style:normal;font-size:19px;width:24px;text-align:center}
+#hte .hmi small{display:block;font-weight:500;color:var(--hm);font-size:12.5px;margin-top:2px}
+#hte .hmi[hidden]{display:none}
+#hte .htmenu .hmf{display:grid;gap:8px;padding:6px 6px 4px}
+#hte .htmenu .hmf b{font-size:13px;color:var(--hm)}
+#hte .htmenu input[type=text]{height:38px;padding:0 12px;border:1px solid var(--hl);border-radius:10px;font-size:14px;box-sizing:border-box;width:100%}
+#hte .htmenu .hsel{width:100%}
 #hte .htm{flex:1;display:flex;min-height:0}
-#htest{flex:1;display:grid;place-items:center;overflow:auto;padding:12px;position:relative}
-#htew{position:relative;background:#fff;box-shadow:0 8px 40px #0006;flex:none}
+#hteside{width:300px;flex:none;overflow:auto;background:#fff;border-right:1px solid var(--hl);box-sizing:border-box;scrollbar-width:thin}
+#hteside .hsdh{display:none}
+#hteside .hsec{border-bottom:1px solid var(--hl)}
+#hteside .hsec>summary{display:flex;align-items:center;gap:10px;padding:15px 18px;cursor:pointer;font-weight:800;font-size:15px;list-style:none;user-select:none}
+#hteside .hsec>summary::-webkit-details-marker{display:none}
+#hteside .hsec>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--hm);border-bottom:2px solid var(--hm);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+#hteside .hsec:not([open])>summary::after{transform:rotate(-45deg)}
+#hteside .hsec>summary:hover{background:#faf9fd}
+#hteside .hsec>summary em{font-style:normal;font-weight:600;font-size:12.5px;color:var(--hm)}
+#hteside .hsb{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:2px 18px 20px}
+#hteside .hsb[hidden],#hteside .hsec[hidden]{display:none}
+#hteside .hlab{display:grid;gap:7px;font-size:13px;font-weight:650;color:var(--hm);cursor:default}
+#hteside .hlh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hteside .hlh b{color:var(--hb);font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--hs)}
+#hteside .hlab select,#hteside .hsel{width:100%}
+#hteside .hxr{display:flex;gap:8px;align-items:center}
+#hteside .hxr>*{flex:1;min-width:0}
+#hteside .hxr>.hbt.fit{flex:none;width:auto}
+#hteside .hbt{padding:0 12px}
+#hteside .hsb>.hbt{width:100%}
+#hteside .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#hteside .htile{display:grid;justify-items:center;align-content:center;gap:6px;min-height:68px;padding:8px 4px;border:1px solid var(--hl);border-radius:12px;background:#fff;cursor:pointer;font-size:13px;font-weight:650;color:var(--hi);text-align:center;transition:background .15s,border-color .15s}
+#hteside .htile:hover{background:var(--hs);border-color:color-mix(in srgb,var(--hb) 28%,#fff)}
+#hteside .htile i{font-style:normal;font-size:21px;line-height:1;color:var(--hb)}
+#hteside .hchk{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;color:var(--hi);cursor:pointer;padding:9px 12px;border:1px solid var(--hl);border-radius:10px}
+#hteside .hchk:hover{background:#faf9fd}
+#hteside .hchk input{width:18px;height:18px;accent-color:var(--hb);margin:0;flex:none}
+#hteside .hchk small{display:block;font-weight:500;color:var(--hm);font-size:12.5px}
+#hteside .hchk:has(input:disabled){opacity:.55;cursor:not-allowed}
+#hteside input[type=range]{width:100%;accent-color:var(--hb);margin:2px 0}
+#hteside .hscale{display:flex;justify-content:space-between;font-size:12px;color:var(--hm);font-weight:500;margin-top:-4px}
+#hteside .hnote{font-size:12.5px;color:var(--hm);margin:-4px 0 0;line-height:1.45}
+#hteside .hdiv{height:1px;background:var(--hl);margin:2px 0}
+#hte .htc{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#htest{flex:1;display:grid;place-items:center;overflow:auto;padding:24px;position:relative;background:radial-gradient(circle,#d8d5e6 1px,transparent 1.2px) 0 0/20px 20px,var(--bg,#F6F5FA)}
+#htew{position:relative;background:#fff;box-shadow:0 1px 3px #1e1b2e1f,0 20px 50px #1e1b2e33;flex:none}
 #htef{border:0;display:block;background:#fff}
 #htesel{position:absolute;border:2px solid #ff3d8b;pointer-events:none;box-sizing:border-box;z-index:3}#htesel[hidden]{display:none}
 #htesel i{position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;border-radius:50%;background:#ff3d8b;border:2px solid #fff;pointer-events:auto;cursor:nwse-resize}
-#htep{width:300px;overflow:auto;background:#fff;padding:10px;border-left:1px solid #e3e0ee;display:flex;flex-direction:column;gap:7px}
-#htep label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#6b6780}
-#htep input[type=text],#htep input[type=number],#htep select,#htep textarea{padding:5px 7px;border:1px solid #d6d2e6;border-radius:8px;font:13px "Plus Jakarta Sans",system-ui;width:100%;box-sizing:border-box}
-#htep textarea{min-height:64px;resize:vertical}#htep .hr{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}#htep .hr label{flex:1;min-width:70px}
-#htep input[type=color]{width:100%;height:30px;padding:0;border:1px solid #d6d2e6;border-radius:8px;background:#fff}
-#htep .htl{display:flex;flex-direction:column;gap:2px;margin-top:6px;border-top:1px solid #eee;padding-top:6px;max-height:260px;overflow:auto}
-#htep .htlb{text-align:left;border:0;background:none;padding:3px 8px;border-radius:6px;font:12px "Plus Jakarta Sans",system-ui;cursor:pointer;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#htep .htlb.on{background:#ffe3ef;font-weight:700}
+#htep{width:310px;flex:none;overflow:auto;background:#fff;padding:0 16px 20px;border-left:1px solid var(--hl);display:flex;flex-direction:column;gap:12px;box-sizing:border-box;scrollbar-width:thin}
+#htep .htph{position:sticky;top:0;z-index:2;background:#fff;margin:0 -16px;padding:16px 16px 12px;border-bottom:1px solid var(--hl);display:grid;gap:2px}
+#htep .htph small{font-size:11.5px;color:var(--hm);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+#htep .htph b{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#htep .hthint{margin:0;font-size:14px;color:var(--hi);line-height:1.5}
+#htep .hthint+.hthint{font-size:12.5px;color:var(--hm);margin-top:-6px}
+#htep label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:var(--hm)}
+#htep input[type=text],#htep input[type=number],#htep select,#htep textarea{padding:8px 10px;border:1px solid var(--hl);border-radius:9px;font:14px "Plus Jakarta Sans",system-ui;color:var(--hi);width:100%;box-sizing:border-box;background:#fff}
+#htep input:focus,#htep select:focus,#htep textarea:focus{outline:2px solid color-mix(in srgb,var(--hb) 40%,#fff);border-color:var(--hb)}
+#htep textarea{min-height:70px;resize:vertical}#htep .hr{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}#htep .hr label{flex:1;min-width:76px}
+#htep input[type=color]{width:100%;height:36px;padding:2px;border:1px solid var(--hl);border-radius:9px;background:#fff;box-sizing:border-box}
+#htep input[type=range]{accent-color:var(--hb)}
+#htep .chip{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border-radius:9px;border:1px solid var(--hl);background:#fff;font-size:13px;font-weight:650;color:var(--hi);cursor:pointer}
+#htep .chip:hover{background:var(--hs)}
+#htep .btn{border-radius:10px;background:var(--hb);color:#fff;border:0;padding:9px 14px;font-weight:700;cursor:pointer}
+#htep .hdt{border:1px solid var(--hl);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
+#htep .hdt>summary{font-size:14px!important;font-weight:750!important;color:var(--hi)}
+#htep .htl{display:flex;flex-direction:column;gap:2px;margin-top:4px;border-top:1px solid var(--hl);padding-top:12px;max-height:none}
+#htep .htlh{font-size:11.5px;color:var(--hm);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin:0 0 6px 2px}
+#htep .htlb{text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px;font:13.5px "Plus Jakarta Sans",system-ui;cursor:pointer;color:var(--hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#htep .htlb:hover{background:#f6f5fa}
+#htep .htlb.on{background:var(--hs);color:var(--hb);font-weight:750}
 #hte .chip{cursor:pointer}
-#htepaste{position:absolute;inset:12px;z-index:5;background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 40px #0006}
-#htepaste[hidden]{display:none}#htepaste textarea{flex:1;font:12px ui-monospace,monospace;border:1px solid #d6d2e6;border-radius:10px;padding:8px;resize:none}
-@media(max-width:760px){#hte .htm{flex-direction:column}#htep{width:auto;max-height:44%;border-left:0;border-top:1px solid #e3e0ee}}`;document.head.appendChild(s)}
+#htepaste{position:absolute;inset:16px;z-index:5;background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px #1e1b2e33;border:1px solid var(--hl)}
+#htepaste b{font-size:16px}
+#htepaste[hidden]{display:none}#htepaste textarea{flex:1;font:13px ui-monospace,monospace;border:1px solid var(--hl);border-radius:12px;padding:10px;resize:none}
+#htepaste .btn{background:var(--hb);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+#htepaste .chip{padding:8px 14px;border-radius:10px;font-size:14px}
+#hte .hmob,#htescrim{display:none}
+@media(max-width:900px){
+ #hte .hmob{display:inline-flex}
+ #hte .htbar{flex-wrap:wrap;gap:8px;padding:8px 10px;min-height:0}
+ #hte .htbar>*{order:5}
+ #hte .htbar>[data-hx=side]{order:1}#hte .htt{order:2}#hte .hsp{order:3}
+ #hte .hbrk{display:block;order:8;flex-basis:100%;height:0}
+ #hte .htbar>[data-hs=fmt]{order:9;flex:none;max-width:132px}#hte .htbar>[data-act=hteundo]{order:10}#hte #htetabs{order:11;flex:1 1 0}
+ #hte .hsep{display:none}
+ #hte .htbar .hlong{display:none}
+ #hte .htbar .hbt:not(.hmob){width:38px;padding:0}
+ #hte .htbar .hbt .car{display:none}
+ #hte .htt span{max-width:120px}
+ #hte .htm{flex-direction:column}
+ #hteside{position:fixed;top:0;left:0;bottom:0;width:min(330px,88vw);z-index:60;transform:translateX(-104%);transition:transform .25s ease;box-shadow:12px 0 40px #1e1b2e33;border-right:0}
+ #hte.side #hteside{transform:none}
+ #hteside .hsdh{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 18px;border-bottom:1px solid var(--hl);position:sticky;top:0;background:#fff;z-index:2}
+ #hteside .hsdh b{font-size:16px;font-weight:800}
+ #hte.side #htescrim{display:block;position:fixed;inset:0;background:#1e1b2e59;z-index:59}
+ #htest{padding:12px}
+ #htep{width:auto;border-left:0;border-top:1px solid var(--hl);border-radius:18px 18px 0 0;box-shadow:0 -8px 28px #1e1b2e1f;height:58px;overflow:hidden;padding-bottom:0;flex:none;transition:height .2s}
+ #htep.has:not(.min),#htep.open{height:46vh;overflow:auto;padding-bottom:16px}
+ #htep .htph{cursor:pointer;padding:18px 16px 12px;border-radius:18px 18px 0 0}
+ #htep .htph::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#d6d3e2}
+ #htep .htph{grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px}
+ #htep .htph::after{content:"toque para abrir ▴";grid-column:1/-1;font-size:12px;color:var(--hm);display:none}
+ #htep:not(.has):not(.open) .htph::after,#htep.has.min .htph::after{display:block;position:absolute;right:16px;top:20px}
+}
+@media(max-width:480px){#hte .htt{display:none}}
+`;document.head.appendChild(s)}
 function hteBrand(){const cid=HTE.ctx&&HTE.ctx.co,cf=(cid&&artCfg(cid))||{};const tem=cid?palTem(cid):false;let pd={};try{pd=palDef(cf)}catch(e){}const f=(typeof fontName=='function'?fontName(cf.font):cf.font)||'Bricolage Grotesque';
  if(tem){const H=(v,d)=>palHex(v)||d;return{c1:H(cf.c1,pd.c1||'#5B4BDB'),c2:H(cf.c2,pd.c2||'#1E1B2E'),c3:H(cf.c3,pd.c3||'#5B4BDB'),bg:H(cf.bg,pd.bg||'#f2f1fc'),ink:H(cf.ink,pd.ink||'#1E1B2E'),font:f,tem:true}}
  /* sem paleta salva: parte só da cor da empresa (se tiver) e escurece/clareia ela; nada de roxo ou rosa de outra marca */
@@ -9150,18 +9267,67 @@ body{margin:0;width:${HTE.W}px;height:${HTE.H}px;overflow:hidden;position:relati
 function hteOpen(ctx){ctx=ctx||(STU?{co:STU.p.co,name:STU.c.name,fmt:STU.fmt,cap:(document.getElementById('sttx')?document.getElementById('sttx').value:STU.p.cap)||''}:null);if(!ctx){alert('Abra primeiro o estúdio de telas de um post.');return}hteCss();HTE.ctx=ctx;document.getElementById('hte')?.remove();
  HTE.co=ctx.co;HTE.sel=null;HTE.hist=[];HTE.T=[];HTE.cur=-1;HTE.gid='';HTE.nm='';HTE.fmt=ctx.fmt=='st'?'st':'fd';HTE.W=HTEF[HTE.fmt][1];HTE.H=HTEF[HTE.fmt][2];
  const d=document.createElement('div');d.id='hte';
- d.innerHTML=`<div class=hth><b>🧩 Tela em HTML</b><span class=mu>${esc(ctx.name)}</span><select data-hs=fmt title="Formato">${Object.entries(HTEF).map(([k,v])=>`<option value=${k}${k==HTE.fmt?' selected':''}>${v[0]}</option>`).join('')}</select><span style="flex:1"></span>
- <button class=chip data-act=htepr title="Copia o pedido padrão para colar na IA (Claude, ChatGPT…)">📋 Pedido para a IA</button><button class=chip data-act=htepaste>📥 Colar o HTML</button><button class=chip data-act=htesamp>🧪 Exemplo</button><button class=chip data-act=gtmais title="O painel redesenha todas as telas do dia em outro estilo">🎲 Outra variação</button><button class=chip data-act=gtesta title="Muda só o arranjo desta tela, no mesmo estilo">🎲 Só esta tela</button><label class=chip id=gtdw style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap" title="Quantos desenhos e formas o painel põe no fundo das telas que ele desenha. Mexer redesenha na hora, no mesmo estilo e arranjo. Fica lembrado para esta empresa."><span>Elementos do fundo</span><input type=range min=0 max=4 step=1 id=gtdens value=2 style="width:90px"><b id=gtdensv style="min-width:68px">Normal</b></label><button class=chip data-act=gtenf title="Acrescenta um enfeite (ícone do nicho ou forma) num lugar livre desta tela">＋ Enfeite</button><label class=chip style="white-space:nowrap" title="Muda o jeito do título desta tela. Colorido por linha: cada linha numa cor da paleta, letra arredondada, nuvem creme atrás e acentos desenhados à mão. Fica lembrado para as próximas telas desta empresa.">Estilo do título <select id=gttit><option value="">escolher…</option>${GTTITEST.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></label><button class=chip data-act=gttitall title="Aplica o estilo do título escolhido em todas as telas">em todas</button><label class=chip style="cursor:pointer;white-space:nowrap" title="Usa as peças do kit da empresa (fundos, enfeites, caixas, fitas…) junto com o desenho do painel. Mexer redesenha na hora."><input type=checkbox id=gtkit> Usar o kit</label><button class=chip data-act=gtkitt id=gtkitres title="Escolher o que usar do kit: caixas de texto/fitas/selos, enfeites, fundos desenhados, fotos de fundo">Kit: desligado ▾</button><button class=chip data-act=kitopen title="Pedir ao ChatGPT, trazer e ver as peças do kit da empresa">🎨 Kit da empresa</button><label class=chip style="white-space:nowrap" title="De onde vem o fundo das telas que o painel desenha: foto real do kit (em fila), desenho do painel, ou automático (foto quando houver). Mexer redesenha na hora.">Fundo <select id=gtfundo><option value=auto>automático (foto se marcada no kit)</option><option value=foto>foto real do kit</option><option value=desenho>desenho do painel</option></select></label><label class=chip style="white-space:nowrap" title="Como a foto de fundo é tratada. Automático: o painel mede o texto e escolhe o que deixa tudo legível.">Tratamento <select id=gtfottrat>${FOTOTRAT.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></label><button class=chip data-act=fotobg title="Foto de fundo desta tela: trocar, ponto de foco, enquadramento e tratamento">📷 Fundo da tela</button><button class=chip data-act=hteundo>↶ Desfazer</button>
- <input type=text id=htename placeholder="Nome (para salvar)"><select data-hs=saved title="Telas salvas"></select><button class=chip data-act=htesave>💾 Salvar</button><label class=chip style="cursor:pointer" title="Ligado: papel, fita, pincelada e manchas ficam do jeito que estão no HTML (cor, borda, sombra, rotação). Desligado: o painel troca por papel rasgado, fita e pincelada de verdade. Rabiscos, texturas e grão sempre vêm do painel."><input type=checkbox id=htekeep onchange="try{localStorage.setItem('htekeep',this.checked?1:0)}catch(e){}"> manter as formas do HTML</label><button class=btn data-act=htestudio title="Converte as telas em camadas e abre no editor do estúdio (Pincelada, Seta, Camadas…)">🎬 Editar no estúdio</button><button class=chip data-act=htepng>⬇ Baixar PNG</button><button class=chip data-act=htex>Fechar</button></div>
- <div class=htm><div style="flex:1;display:flex;flex-direction:column;min-width:0"><div id=htetabs></div><div id=htest><div id=htew><iframe id=htef sandbox="allow-same-origin" title="tela"></iframe><div id=htesel hidden><i data-hr=1></i></div></div>
- <div id=htepaste><b id=htepb>Cole aqui o HTML que a IA entregou</b><textarea id=htetx placeholder="<!doctype html> …"></textarea><div class=row style="gap:8px"><button class=btn id=htepa data-act=hteapply>Abrir no editor</button><button class=chip data-act=htepaste>Cancelar</button><span class=mu>Scripts e links perigosos são removidos. Só o desenho entra.</span></div></div></div></div>
+ d.innerHTML=`<div class="hth htbar">
+ <button type=button class="hbt hmob" data-hx=side title="Abrir as ferramentas (desenho, fundo, adicionar, IA)">☰ Ferramentas</button>
+ <div class=htt><b>Telas</b><span>· ${esc(ctx.name)}</span></div><span class=hbrk></span>
+ <select class=hsel data-hs=fmt title="Formato da tela">${Object.entries(HTEF).map(([k,v])=>`<option value=${k}${k==HTE.fmt?' selected':''}>${v[0]}</option>`).join('')}</select>
+ <button type=button class="hbt ico gho" data-act=hteundo title="Desfazer (Ctrl+Z)">↶</button><span class=hsep></span>
+ <div id=htetabs></div><span class=hsp></span>
+ <button type=button class="hbt pri" data-act=htestudio title="Converte as telas em camadas e abre no editor do estúdio (Pincelada, Seta, Camadas…)"><i>🎬</i><span class=hlong>Editar no estúdio</span></button>
+ <details class=htdd><summary class=hbt title="Baixar as telas como imagem"><i>⬇</i><span class=hlong>Baixar</span><span class=car>▾</span></summary><div class=htmenu>
+  <button type=button class=hmi data-act=htepng title="Baixa só a tela aberta"><i>🖼</i><span>PNG desta tela<small>A tela que está aberta agora</small></span></button>
+  <button type=button class=hmi data-act=hteall title="Gera um PNG de cada tela e baixa tudo junto" hidden><i>🗂</i><span>Todas as telas (ZIP)<small>Um PNG de cada tela, num arquivo só</small></span></button></div></details>
+ <details class=htdd><summary class=hbt title="Salvar estas telas para usar depois"><i>💾</i><span class=hlong>Salvar</span><span class=car>▾</span></summary><div class=htmenu>
+  <div class=hmf><b>Nome</b><input type=text id=htename placeholder="Nome (para salvar)"><button type=button class="hbt pri" data-act=htesave>💾 Salvar</button></div>
+  <div class=hmf><b>Abrir uma salva</b><select class=hsel data-hs=saved title="Telas salvas"></select></div></div></details>
+ <button type=button class="hbt ico gho" data-act=htex title="Fechar o editor">✕</button></div>
+ <div class=htm><aside id=hteside>
+ <div class=hsdh><b>Ferramentas</b><button type=button class="hbt ico gho" data-hx=side title="Fechar as ferramentas">✕</button></div>
+ <details class=hsec data-sec=des open><summary>✨ Desenho</summary><div class=hsb>
+  <div class=hxr><button type=button class=hbt data-act=gtmais title="O painel redesenha todas as telas do dia em outro estilo"><i>🎲</i>Outra variação</button><button type=button class="hbt fit" data-act=gtesta title="Muda só o arranjo desta tela, no mesmo estilo">Só esta tela</button></div>
+  <label class=hlab title="Muda o jeito do título desta tela. Colorido por linha: cada linha numa cor da paleta, letra arredondada, nuvem creme atrás e acentos desenhados à mão. Fica lembrado para as próximas telas desta empresa.">Estilo do título<span class=hxr><select class=hsel id=gttit><option value="">escolher…</option>${GTTITEST.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select><button type=button class="hbt fit" data-act=gttitall title="Aplica o estilo do título escolhido em todas as telas">em todas</button></span></label>
+  <label class=hlab id=gtdw title="Quantos desenhos e formas o painel põe no fundo das telas que ele desenha. Mexer redesenha na hora, no mesmo estilo e arranjo. Fica lembrado para esta empresa."><span class=hlh><span>Elementos do fundo</span><b id=gtdensv>Normal</b></span><input type=range min=0 max=4 step=1 id=gtdens value=2><span class=hscale><span>nenhum</span><span>muitos</span></span></label>
+  <button type=button class=hbt data-act=gtenf title="Acrescenta um enfeite (ícone do nicho ou forma) num lugar livre desta tela"><i>＋</i>Enfeite</button>
+ </div></details>
+ <details class=hsec data-sec=fun open><summary>🖼 Fundo e kit</summary><div class=hsb>
+  <label class=hlab title="De onde vem o fundo das telas que o painel desenha: foto real do kit (em fila), desenho do painel, ou automático (foto quando houver). Mexer redesenha na hora.">Fundo<select class=hsel id=gtfundo><option value=auto>automático (foto se marcada no kit)</option><option value=foto>foto real do kit</option><option value=desenho>desenho do painel</option></select></label>
+  <label class=hlab title="Como a foto de fundo é tratada. Automático: o painel mede o texto e escolhe o que deixa tudo legível.">Tratamento da foto<select class=hsel id=gtfottrat>${FOTOTRAT.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
+  <button type=button class=hbt data-act=fotobg title="Foto de fundo desta tela: trocar, ponto de foco, enquadramento e tratamento"><i>📷</i>Fundo desta tela</button>
+  <div class=hdiv></div>
+  <label class=hchk title="Usa as peças do kit da empresa (fundos, enfeites, caixas, fitas…) junto com o desenho do painel. Mexer redesenha na hora."><input type=checkbox id=gtkit><span>Usar o kit da empresa</span></label>
+  <div class=hxr><button type=button class=hbt data-act=gtkitt id=gtkitres title="Escolher o que usar do kit: caixas de texto/fitas/selos, enfeites, fundos desenhados, fotos de fundo">Kit: desligado ▾</button></div>
+  <button type=button class=hbt data-act=kitopen title="Pedir ao ChatGPT, trazer e ver as peças do kit da empresa"><i>🎨</i>Kit da empresa</button>
+ </div></details>
+ <details class=hsec data-sec=add id=htesadd open hidden><summary>➕ Adicionar</summary><div class=hsb>
+  <div class=hgrid><button type=button class=htile data-act=hteadd data-k=rect title="Põe um retângulo na tela"><i>▭</i>Retângulo</button><button type=button class=htile data-act=hteadd data-k=circle title="Põe um círculo na tela"><i>●</i>Círculo</button><button type=button class=htile data-act=hteadd data-k=line title="Põe uma linha na tela"><i>▬</i>Linha</button><button type=button class=htile data-act=hteadd data-k=text title="Põe um texto novo na tela"><i>T</i>Texto</button><label class=htile title="Escolha uma imagem do computador ou celular"><i>🖼</i>Imagem<input type=file accept="image/*" hidden data-hf2=1></label><button type=button class=htile data-act=hteadd data-k=tex title="Põe uma textura por cima da tela toda"><i>▦</i>Textura</button></div>
+  <button type=button class=hbt data-act=htefix title="Se um texto quebrou em duas linhas e bateu no de baixo, afasta os textos"><i>↕</i>Corrigir sobreposição de textos</button>
+  <button type=button class=hbt data-act=htenorm title="Confere a tela: texto dentro do cartão, letra legível, manchas atrás do texto, etiqueta em 1 linha, área segura do Instagram"><i>✨</i>Ajustar tela</button>
+ </div></details>
+ <details class=hsec data-sec=ia><summary>🤖 Com IA <em>opcional</em></summary><div class=hsb>
+  <p class=hnote>Para trazer telas feitas por uma IA (Claude, ChatGPT…).</p>
+  <button type=button class=hbt data-act=htepr title="Copia o pedido padrão para colar na IA (Claude, ChatGPT…)"><i>📋</i>Pedido para a IA</button>
+  <button type=button class=hbt data-act=htepaste title="Cole o HTML que a IA entregou"><i>📥</i>Colar o HTML</button>
+  <label class=hbt style="cursor:pointer" title="Vários .html de uma vez, ou um .zip com as telas"><i>📁</i>Abrir arquivos / ZIP<input type=file multiple accept=".html,.htm,.zip" hidden data-hf=1></label>
+  <button type=button class=hbt data-act=htesamp title="Abre uma tela de exemplo"><i>🧪</i>Exemplo</button>
+  <label class=hchk title="Ligado: papel, fita, pincelada e manchas ficam do jeito que estão no HTML (cor, borda, sombra, rotação). Desligado: o painel troca por papel rasgado, fita e pincelada de verdade. Rabiscos, texturas e grão sempre vêm do painel."><input type=checkbox id=htekeep onchange="try{localStorage.setItem('htekeep',this.checked?1:0)}catch(e){}"><span>Manter as formas do HTML<small>papel, fita e pincelada como vieram</small></span></label>
+ </div></details>
+ </aside><div id=htescrim data-hx=side></div>
+ <div class=htc><div id=htest><div id=htew><iframe id=htef sandbox="allow-same-origin" title="tela"></iframe><div id=htesel hidden><i data-hr=1></i></div></div>
+ <div id=htepaste><b id=htepb>Cole aqui o HTML que a IA entregou</b><textarea id=htetx placeholder="<!doctype html> …"></textarea><div class=row style="gap:8px;align-items:center;flex-wrap:wrap"><button class=btn id=htepa data-act=hteapply>Abrir no editor</button><button class=chip data-act=htepaste>Cancelar</button><span class=mu>Scripts e links perigosos são removidos. Só o desenho entra.</span></div></div></div></div>
  <div id=htep></div></div>`;
- document.body.appendChild(d);hteSavedFill();if(ctx.day){hteTabs();document.getElementById('htepaste').hidden=false}else{hteLoad(hteSample());document.getElementById('htepaste').hidden=true}try{const kc=document.getElementById('htekeep');if(kc)kc.checked=localStorage.getItem('htekeep')=='1'}catch(e){}window.addEventListener('resize',hteLayout)}
+ document.body.appendChild(d);hteSavedFill();if(ctx.day){hteTabs();document.getElementById('htepaste').hidden=false}else{hteLoad(hteSample());document.getElementById('htepaste').hidden=true}try{const kc=document.getElementById('htekeep');if(kc)kc.checked=localStorage.getItem('htekeep')=='1'}catch(e){}hteUiInit(d);window.addEventListener('resize',hteLayout)}
+/* v438: seções recolhíveis lembradas, gaveta/folha no celular, menus Baixar/Salvar e relayout quando o espaço muda */
+function hteUiInit(d){let m={};try{m=JSON.parse(localStorage.getItem('htesec')||'{}')||{}}catch(e){}
+ d.querySelectorAll('#hteside .hsec').forEach(x=>{const k=x.dataset.sec;if(k in m)x.open=!!m[k];x.addEventListener('toggle',()=>{let o={};try{o=JSON.parse(localStorage.getItem('htesec')||'{}')||{}}catch(e){}o[k]=x.open?1:0;try{localStorage.setItem('htesec',JSON.stringify(o))}catch(e){}})});
+ d.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hx]');if(!t)return;const k=t.dataset.hx;if(k=='side')d.classList.toggle('side');else if(k=='insp'){const p=document.getElementById('htep');if(p)p.classList.toggle(p.classList.contains('has')?'min':'open')}});
+ try{if(window.ResizeObserver){const st=d.querySelector('#htest');const ro=new ResizeObserver(()=>{if(!document.body.contains(d)){ro.disconnect();return}hteLayout()});ro.observe(st)}}catch(e){}
+ if(!window.__hteMenu){window.__hteMenu=1;window.addEventListener('click',e=>{const h=document.getElementById('hte');if(!h)return;const t=e.target;h.querySelectorAll('.htdd[open]').forEach(dd=>{if(!dd.contains(t))dd.open=false;else if(t.closest&&t.closest('.htmenu [data-act]'))setTimeout(()=>{dd.open=false},0)});if(h.classList.contains('side')&&t.closest&&t.closest('#hteside [data-act],#hteside [data-hf],#hteside [data-hf2]')&&matchMedia('(max-width:900px)').matches&&!t.closest('[data-act=gtenf],[data-act=gtkitt],[data-act=gttitall]'))setTimeout(()=>h.classList.remove('side'),0)},true);
+  window.addEventListener('keydown',e=>{if(e.key!='Escape')return;const h=document.getElementById('hte');if(!h)return;const o=h.querySelector('.htdd[open]');if(o){o.open=false;return}if(h.classList.contains('side'))h.classList.remove('side')},true)}}
 function hteSavedFill(){const s=document.querySelector('#hte [data-hs=saved]');if(!s)return;const L=S.grid.filter(g=>g.kind=='thtml'&&!g.del&&g.co==HTE.co);s.innerHTML='<option value="">📂 Salvas ('+L.length+')</option>'+L.map(g=>`<option value="${esc(g.id)}"${g.id==HTE.gid?' selected':''}>${esc(g.name||'sem nome')}</option>`).join('')}
 function hteSrc(c){return`<!doctype html><html><head><meta charset=utf-8>${c.head}<style id=hte-base>${hteBase()}</style></head><body class="${esc(c.bcls)}" style="${esc(c.bst)}">${c.body}</body></html>`}
 function hteStash(){const d=hteDoc();if(d&&HTE.T[HTE.cur])HTE.T[HTE.cur].body=d.body.innerHTML}
 function hteShow(i){hteStash();HTE.cur=i;HTE.hist=[];HTE.sel=null;{const pp=document.getElementById('htepaste');if(pp)pp.hidden=true}{const tf=HTE.T[i]&&HTE.T[i].fm;if(tf&&HTEF[tf]&&tf!=HTE.fmt){HTE.fmt=tf;HTE.W=HTEF[tf][1];HTE.H=HTEF[tf][2];const sf=document.querySelector('#hte [data-hs=fmt]');if(sf)sf.value=tf}}const f=document.getElementById('htef');if(!f||!HTE.T[i])return Promise.resolve();return new Promise(ok=>{f.onload=async()=>{hteLayout();try{await hteNorm1()}catch(x){console.warn('normaliza',x)}try{const gd=hteDoc();if(gd&&gd.querySelector('[data-gmh]')){if(gd.fonts&&gd.fonts.ready)await Promise.race([gd.fonts.ready,new Promise(r=>setTimeout(r,2500))]);gtConfere(gd)}}catch(x){}hteAttach();hteTabs();hteLayout();hteInsp();ok()};f.srcdoc=hteSrc(HTE.T[i])})}
-function hteTabs(){const t=document.getElementById('htetabs');if(!t)return;const n=HTE.T.length;t.innerHTML=`<div class=hth style="padding:6px 12px;gap:5px">${HTE.T.map((x,i)=>`<button class="chip${i==HTE.cur?' on':''}" data-act=hteshow data-i=${i}>Tela ${i+1}</button>`).join('')}<button class=chip data-act=hteplus title="Cola o HTML de mais uma tela; ela entra depois das que já estão aqui">＋ Tela</button><label class=chip style="cursor:pointer" title="Vários .html de uma vez, ou um .zip com as telas">📁 Abrir arquivos / ZIP<input type=file multiple accept=".html,.htm,.zip" hidden data-hf=1></label>${n>1?'<button class=chip data-act=hteall title="Gera um PNG de cada tela e baixa tudo junto">⬇ Baixar todas (ZIP)</button>':''}</div>${n?`<div class=hth style="padding:4px 12px 6px;gap:5px;border-top:0"><span class=mu>Adicionar:</span><button class=chip data-act=hteadd data-k=rect>▭ Retângulo</button><button class=chip data-act=hteadd data-k=circle>● Círculo</button><button class=chip data-act=hteadd data-k=line>▬ Linha</button><button class=chip data-act=hteadd data-k=text>T Texto</button><label class=chip style="cursor:pointer">🖼 Imagem<input type=file accept="image/*" hidden data-hf2=1></label><button class=chip data-act=hteadd data-k=tex>▦ Textura na tela</button><button class=chip data-act=htefix title="Se um texto quebrou em duas linhas e bateu no de baixo, afasta os textos">↕ Corrigir sobreposição de textos</button><button class=chip data-act=htenorm title="Confere a tela: texto dentro do cartão, letra legível, manchas atrás do texto, etiqueta em 1 linha, área segura do Instagram">✨ Ajustar tela</button></div>`:''}`}
+function hteTabs(){const t=document.getElementById('htetabs');if(!t)return;const n=HTE.T.length;t.innerHTML=`${HTE.T.map((x,i)=>`<button type=button class="httab${i==HTE.cur?' on':''}" data-act=hteshow data-i=${i} title="Abrir a tela ${i+1}">Tela ${i+1}</button>`).join('')}<button type=button class="httab hadd" data-act=hteplus title="Cola o HTML de mais uma tela; ela entra depois das que já estão aqui">＋</button>`;const all=document.querySelector('#hte [data-act=hteall]');if(all)all.hidden=n<2;const ad=document.getElementById('htesadd');if(ad)ad.hidden=!n;const on=t.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
 function htePasteMode(add){HTE._add=!!add&&HTE.T.length>0;const n=HTE.T.length+1,b=document.getElementById('htepb'),a=document.getElementById('htepa');if(b)b.textContent=HTE._add?'Cole aqui o HTML da nova tela (entra como Tela '+n+')':'Cole aqui o HTML que a IA entregou';if(a)a.textContent=HTE._add?'Adicionar como Tela '+n:'Abrir no editor'}
 function hteLoad(html,more,pronto){if(!pronto&&/idb:hf:|data-nome="foto-fundo"[^>]*src="data:,"/.test(String(html||'')))return hteRestaura(html,HTE.co).then(h=>hteLoad(h,more,1));const r=hteParse(html);if(!r.T.length){alert('Não achei nenhuma tela nesse HTML.');return Promise.resolve()}
  if(r.fmt&&!more){HTE.fmt=r.fmt;HTE.W=HTEF[r.fmt][1];HTE.H=HTEF[r.fmt][2];const sf=document.querySelector('#hte [data-hs=fmt]');if(sf)sf.value=r.fmt}
@@ -9360,7 +9526,7 @@ function hteInsp(){const p=document.getElementById('htep');if(!p)return;const el
  const dep=x=>{let n=0;for(let y=x;y&&y!==d.body;y=y.parentElement)n++;return Math.max(0,n-1)};
  const lb=x=>x.dataset.nome||(x.tagName=='IMG'?'imagem':(x.children.length?x.tagName.toLowerCase():(String(x.textContent||'').trim().slice(0,24)||x.tagName.toLowerCase())));
  if(el&&el.isConnected){const cs=el.ownerDocument.defaultView.getComputedStyle(el),r=el.getBoundingClientRect(),leaf=!el.children.length&&String(el.textContent||'').trim()!=='',img=el.tagName=='IMG'||/url\(/.test(cs.backgroundImage);
-  h+=`<b>${esc(el.dataset.nome||el.tagName.toLowerCase())}</b>`;
+  h+=`<div class=htph data-hx=insp><small>Editando</small><b>${esc(el.dataset.nome||el.tagName.toLowerCase())}</b></div>`;
   if(hteEhArte(el)){let pt='';try{pt=hteArteTxt(el)}catch(x){pt='(não consegui montar o pedido: '+(x&&x.message||x)+')'}h+=`<div data-arteblk=1 style="display:grid;gap:6px;margin:6px 0;padding:8px;border:2px dashed var(--line,#bbb);border-radius:10px"><span class=mu>Espaço para arte: clique nele para copiar o pedido (ou use o botão). Cole na IA (ela pergunta o que você quer aqui) e traga a imagem.</span><button class=btn data-act=gtarte>📋 Copiar pedido desta arte</button><textarea readonly data-ped=1 rows=6 style="font:11px/1.35 ui-monospace,Menlo,Consolas,monospace" title="Se a cópia automática falhar, selecione e copie daqui">${esc(pt)}</textarea><label class=chip style="cursor:pointer;text-align:center">🖼 Colocar a imagem que a IA devolveu<input type=file accept="image/*" data-hp=img hidden></label></div>`}
   if(leaf)h+=`<label>Texto<textarea data-hp=txt>${esc(el.textContent)}</textarea></label>`;
   h+=`<div class=hr><label>Cor do texto<input type=color data-hp=col value="${hteHex(cs.color)}"></label><label>Fundo<input type=color data-hp=bg value="${hteHex(cs.backgroundColor)}"></label><button class=chip data-act=htebg0 title="Tira a cor de fundo">sem fundo</button></div>`;
@@ -9377,8 +9543,8 @@ function hteInsp(){const p=document.getElementById('htep');if(!p)return;const el
    <div class=hr><label>Opacidade<input type=range data-hp=op min=0 max=100 value="${Math.round((+cs.opacity||0)*100)}"></label><label>Cantos<input type=number data-hp=rad min=0 value="${parseInt(cs.borderTopLeftRadius)||0}"></label></div>`;
   if(img)h+=`<label class=chip style="cursor:pointer;align-self:flex-start">🖼 Trocar a imagem<input type=file accept="image/*" hidden data-hp=img></label>`;
   h+=`<div class=hr><button class=chip data-act=htedup>Duplicar</button><button class=chip data-act=hteup>Subir</button><button class=chip data-act=htedn>Descer</button><button class=chip data-act=htepar>Selecionar o pai</button><button class=chip data-act=htereset>Voltar à posição</button><button class=chip data-act=htedel style="color:#c0264d">Apagar</button></div>`}
- else h+='<p class=mu style="margin:0">Clique num elemento da tela para editar. Arraste para mover, dê dois cliques no texto para escrever direto, use as setas para ajustar de 1 em 1 px (Shift = 10) e Ctrl+Z para desfazer.</p>';
- h+=`<div class=htl><b style="font-size:12px">Camadas</b>${lay.map((x,i)=>`<button class="htlb${x===el?' on':''}" data-act=htesel data-i=${i} style="padding-left:${8+dep(x)*10}px">${esc(lb(x))}</button>`).join('')}</div>`;p.innerHTML=h}
+ else h+='<div class=htph data-hx=insp><small>Ajustes</small><b>Nada selecionado</b></div><p class=hthint>👆 Clique num elemento da tela para editar.</p><p class=hthint>Arraste para mover · dois cliques no texto para escrever · setas ajustam 1 px (Shift = 10) · Ctrl+Z desfaz.</p>';
+ h+=`<div class=htl><b class=htlh>Camadas</b>${lay.map((x,i)=>`<button class="htlb${x===el?' on':''}" data-act=htesel data-i=${i} style="padding-left:${8+dep(x)*10}px">${esc(lb(x))}</button>`).join('')}</div>`;p.innerHTML=h;{const has=!!(el&&el.isConnected);if(has&&p._sel!==el)p.classList.remove('min');p._sel=has?el:null;p.classList.toggle('has',has)}}
 function hteFont(n){const d=hteDoc();if(!d||!n)return;const u='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@400;500;600;700;800;900&display=swap';if([...d.head.querySelectorAll('link')].some(l=>l.href==u))return;const l=d.createElement('link');l.rel='stylesheet';l.href=u;d.head.appendChild(l);const t=HTE.T[HTE.cur];if(t&&t.head.indexOf(u)<0)t.head+=`<link rel="stylesheet" href="${u}">`}
 function hteApply(t){const el=HTE.sel;if(!el||!el.isConnected)return;const k=t.dataset.hp,v=t.value;
  if(k=='txt')el.textContent=v;else if(k=='col')el.style.color=v;else if(k=='bg')el.style.backgroundColor=v;else if(k=='fs')el.style.fontSize=(+v||16)+'px';else if(k=='fw')el.style.fontWeight=v;
